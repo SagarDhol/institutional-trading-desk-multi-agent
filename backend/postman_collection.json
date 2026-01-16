@@ -1,0 +1,222 @@
+{
+  "info": {
+    "name": "Institutional Trading Desk",
+    "description": "Multi-Agent Trading Analysis System API",
+    "version": "0.1.0",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8000",
+      "type": "string"
+    },
+    {
+      "key": "threadId",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": ["{{baseUrl}}"],
+              "path": ["health"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Trading",
+      "item": [
+        {
+          "name": "Start Analysis",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.thread_id) {",
+                  "    pm.collectionVariables.set('threadId', jsonData.thread_id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"symbol\": \"AAPL\",\n  \"metadata\": {\n    \"source\": \"postman_test\",\n    \"priority\": \"normal\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/analyze",
+              "host": ["{{baseUrl}}"],
+              "path": ["analyze"]
+            }
+          }
+        },
+        {
+          "name": "Get Workflow State",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/state/{{threadId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["state", "{{threadId}}"]
+            }
+          }
+        },
+        {
+          "name": "Approve Trade",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"approved\",\n  \"notes\": \"Trade approved via Postman test\",\n  \"approved_by\": \"postman_tester\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/approve/{{threadId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["approve", "{{threadId}}"]
+            }
+          }
+        },
+        {
+          "name": "Reject Trade",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"rejected\",\n  \"notes\": \"Trade rejected - risk too high\",\n  \"approved_by\": \"risk_manager\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/approve/{{threadId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["approve", "{{threadId}}"]
+            }
+          }
+        },
+        {
+          "name": "Modify Trade",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"modified\",\n  \"notes\": \"Reduced position size due to market conditions\",\n  \"approved_by\": \"senior_trader\",\n  \"modified_action\": \"buy\",\n  \"modified_position_size\": 0.01\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/approve/{{threadId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["approve", "{{threadId}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "RAG",
+      "item": [
+        {
+          "name": "Ingest News Document",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"document_type\": \"news\",\n  \"symbol\": \"AAPL\",\n  \"content\": \"Apple Inc. (AAPL) reported record-breaking Q4 2024 earnings, with revenue of $95.3 billion exceeding analyst expectations of $93.1 billion. iPhone sales grew 12% year-over-year, driven by strong demand for the iPhone 16 Pro. Services revenue hit an all-time high of $24.2 billion. CEO Tim Cook highlighted the company's momentum in emerging markets and announced plans to expand AI capabilities across the product lineup.\",\n  \"source\": \"financial_news\",\n  \"metadata\": {\n    \"date\": \"2024-10-31\",\n    \"category\": \"earnings\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/ingest",
+              "host": ["{{baseUrl}}"],
+              "path": ["ingest"]
+            }
+          }
+        },
+        {
+          "name": "Ingest Earnings Report",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"document_type\": \"earnings\",\n  \"symbol\": \"AAPL\",\n  \"content\": \"Apple Q4 FY2024 Financial Highlights:\\n\\nRevenue: $95.3B (up 6% YoY)\\niPhone: $46.2B (up 12% YoY)\\nMac: $7.7B (down 3% YoY)\\niPad: $6.4B (down 5% YoY)\\nWearables: $10.8B (down 2% YoY)\\nServices: $24.2B (up 14% YoY)\\n\\nGross Margin: 45.2%\\nOperating Income: $28.4B\\nNet Income: $24.1B\\nEPS: $1.53 (beat estimate of $1.49)\\n\\nGuide Q1 FY2025: Revenue $118-122B\\n\\nKey Highlights:\\n- Record Services revenue\\n- Strong iPhone 16 Pro demand\\n- AI features driving upgrades\\n- Expanding in India and Vietnam\",\n  \"source\": \"sec_filing\",\n  \"metadata\": {\n    \"fiscal_quarter\": \"Q4\",\n    \"fiscal_year\": \"2024\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/ingest",
+              "host": ["{{baseUrl}}"],
+              "path": ["ingest"]
+            }
+          }
+        },
+        {
+          "name": "Ingest Technical Analysis",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"document_type\": \"market_data\",\n  \"symbol\": \"AAPL\",\n  \"content\": \"AAPL Technical Analysis - January 2025\\n\\nCurrent Price: $178.50\\n52-Week Range: $149.22 - $199.62\\n\\nMoving Averages:\\n- 20 DMA: $175.30 (above)\\n- 50 DMA: $172.15 (above)\\n- 200 DMA: $168.40 (above)\\n\\nRSI(14): 62.5 (neutral-bullish)\\nMACD: Bullish crossover on Jan 8\\nBollinger Bands: Price near middle band\\n\\nSupport Levels: $172, $168, $160\\nResistance Levels: $185, $195, $200\\n\\nVolume: Above 30-day average\\n\\nPattern: Higher highs and higher lows since October low. Consolidating below all-time high resistance.\",\n  \"source\": \"technical_analysis\",\n  \"metadata\": {\n    \"analysis_date\": \"2025-01-15\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/ingest",
+              "host": ["{{baseUrl}}"],
+              "path": ["ingest"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
